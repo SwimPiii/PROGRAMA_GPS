@@ -42,8 +42,10 @@ h2 { margin: 0; font-size: 17px; }
 .primary:disabled { cursor: wait; opacity: .7; }
 .secondary { margin-top: 10px; color: #386e50; background: #f3f8f4; border-color: #d9e8dd; }
 .secondary:hover { background: #e8f2ea; }
+.file-button { min-height: 47px; font-size: 10px; }
 .text-button { display: block; margin: 14px auto 0; border: 0; background: transparent; color: #6a7e70; text-decoration: underline; cursor: pointer; }
 .hint { margin: 17px 5px 0; color: #98a39a; font-size: 11px; line-height: 1.6; text-align: center; }
+.file-hint { margin-top: 8px; }
 footer { padding: 25px 0; color: #98a39a; font-size: 11px; text-align: center; }
 .lock { color: #7fa68a; font-size: 16px; }
 [hidden] { display: none !important; }

@@ -11,7 +11,9 @@ Aplicación web independiente para guardar la última ubicación del coche en el
 
 La precisión es una estimación del teléfono, no una garantía: puede empeorar en garajes, entre edificios o con señal débil. Para mejorarla, espera al aire libre con la ubicación precisa activada.
 
-La ubicación se guarda únicamente en el almacenamiento local de ese navegador y dispositivo, sin cuenta ni Drive. Puede perderse si borras los datos del navegador, usas navegación privada o cambias de navegador o dispositivo. La página necesita estar disponible para abrirla; la ruta en Google Maps necesita conexión.
+La ubicación se guarda al instante en el almacenamiento local de Safari, asociada a esta web y a este iPhone; no se sube a una cuenta ni a Drive. Borrar solo cookies no es lo mismo que borrar el almacenamiento local, pero **borrar los datos del sitio o los datos de navegación puede eliminar la ubicación**. La navegación privada y otros navegadores tampoco comparten esos datos.
+
+Para guardar una copia independiente en el iPhone, pulsa **GUARDAR COPIA EN ARCHIVOS** y elige **Guardar en Archivos** en el menú de compartir. Puedes escoger una carpeta de **En mi iPhone** o **iCloud Drive**. Si Safari pierde la ubicación, pulsa **RECUPERAR DESDE ARCHIVO** y selecciona esa copia JSON. La copia no se actualiza sola: crea una nueva después de cada cambio de aparcamiento. Conserva el archivo en un lugar privado; contiene las coordenadas del coche.
 
 ## Publicación
 

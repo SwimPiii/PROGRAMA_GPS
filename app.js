@@ -8,6 +8,9 @@ const saveButton = document.getElementById("save");
 const saveAnywayButton = document.getElementById("save-anyway");
 const cancelButton = document.getElementById("cancel");
 const directions = document.getElementById("directions");
+const exportPositionButton = document.getElementById("export-position");
+const importPositionButton = document.getElementById("import-position");
+const importFileInput = document.getElementById("import-file");
 const status = document.getElementById("status");
 const parking = document.getElementById("parking");
 const parkingLabel = document.getElementById("parking-label");
@@ -18,6 +21,7 @@ let watchId = null;
 let timer = null;
 let bestPosition = null;
 let searching = false;
+let savedPosition = null;
 
 function validPosition(position) {
   return position && Number.isFinite(position.latitude) && Math.abs(position.latitude) <= 90 &&
@@ -28,6 +32,7 @@ function validPosition(position) {
 
 function showParking(position) {
   parking.classList.remove("empty");
+  exportPositionButton.hidden = false;
   parkingLabel.textContent = "UBICACIÓN GUARDADA";
   parkingSummary.textContent = `Aparcado el ${new Intl.DateTimeFormat("es-ES", {
     dateStyle: "long", timeStyle: "short"
@@ -44,6 +49,7 @@ function restoreParking() {
     if (!stored) return;
     const position = JSON.parse(stored);
     if (!validPosition(position)) throw new Error("Ubicación guardada no válida");
+    savedPosition = position;
     showParking(position);
   } catch (error) {
     status.textContent = "No se ha podido leer la ubicación guardada en este navegador.";
@@ -63,6 +69,7 @@ function stopSearch() {
 function savePosition(position) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(position));
+    savedPosition = position;
     showParking(position);
     bestPosition = null;
     saveAnywayButton.hidden = true;
@@ -139,6 +146,82 @@ cancelButton.addEventListener("click", () => {
 
 saveAnywayButton.addEventListener("click", () => {
   if (bestPosition) savePosition(bestPosition);
+});
+
+exportPositionButton.addEventListener("click", async () => {
+  if (!savedPosition) return;
+
+  const fileTimestamp = new Date(savedPosition.timestamp).toISOString().replace(/[:.]/g, "-");
+  const fileName = `ubicacion-coche-${fileTimestamp}.json`;
+  const contents = JSON.stringify({
+    format: "mi-coche-ubicacion",
+    version: 1,
+    ...savedPosition
+  }, null, 2);
+  const blob = new Blob([contents], { type: "application/json" });
+  const file = typeof File === "function"
+    ? new File([blob], fileName, { type: "application/json" })
+    : null;
+
+  let canShareFile = false;
+  if (file && typeof navigator.share === "function" && typeof navigator.canShare === "function") {
+    try {
+      canShareFile = navigator.canShare({ files: [file] });
+    } catch (error) {
+      canShareFile = false;
+    }
+  }
+
+  if (canShareFile) {
+    try {
+      await navigator.share({ files: [file], title: "Ubicación de mi coche" });
+      status.textContent = "Elige «Guardar en Archivos» para conservar la copia en el iPhone.";
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") {
+        status.textContent = "No se creó el archivo. La ubicación sigue guardada en Safari.";
+        return;
+      }
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+  const downloadLink = document.createElement("a");
+  downloadLink.href = url;
+  downloadLink.download = fileName;
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = "Archivo descargado. Ábrelo desde Descargas y guárdalo en Archivos.";
+});
+
+importPositionButton.addEventListener("click", () => {
+  importFileInput.value = "";
+  importFileInput.click();
+});
+
+importFileInput.addEventListener("change", () => {
+  const file = importFileInput.files && importFileInput.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.addEventListener("load", () => {
+    try {
+      const data = JSON.parse(String(reader.result));
+      if (!validPosition(data)) throw new Error("Archivo de ubicación no válido");
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      savedPosition = data;
+      showParking(data);
+      status.textContent = "Ubicación recuperada y guardada en este navegador.";
+    } catch (error) {
+      status.textContent = "No se pudo recuperar el archivo. Elige una copia JSON válida de esta aplicación.";
+    }
+  });
+  reader.addEventListener("error", () => {
+    status.textContent = "No se pudo leer el archivo seleccionado.";
+  });
+  reader.readAsText(file);
 });
 
 restoreParking();
