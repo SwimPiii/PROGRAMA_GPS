@@ -12,6 +12,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #e8ad61; outline-offs
 .app { width: min(100% - 32px, 420px); margin: 0 auto; padding: 64px 0 32px; }
 h1 { margin: 0 0 32px; color: #305c4b; font-size: 30px; font-weight: 700; text-align: center; }
 .actions { display: grid; gap: 12px; }
+.last-saved { margin: -16px 0 8px; color: #638272; font-size: 13px; font-weight: 600; text-align: center; }
+.last-saved:empty { display: none; }
 .status { margin: 0; color: #7b5d32; font-size: 13px; line-height: 1.5; text-align: center; }
 .status:empty { display: none; }
 .button { display: flex; width: 100%; min-height: 55px; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }

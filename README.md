@@ -5,7 +5,7 @@ Aplicación web independiente para guardar la última ubicación del coche en el
 ## Uso
 
 1. Publica el repositorio en GitHub con GitHub Pages y abre su dirección HTTPS en el teléfono. Abrir el archivo directamente o usar una dirección HTTP de la red local puede impedir el acceso al GPS. En el ordenador también funciona desde `localhost` para hacer pruebas.
-2. Al aparcar, activa la ubicación precisa y pulsa **Guardar GPS**. La aplicación intenta obtener una precisión estimada de 10 metros o mejor durante 25 segundos. Si no lo consigue, muestra un aviso y conserva la ubicación anterior.
+2. Al aparcar, activa la ubicación precisa y pulsa **Guardar GPS**. La aplicación intenta obtener una precisión estimada de 10 metros o mejor durante 25 segundos. Si no lo consigue, muestra un aviso y conserva la ubicación anterior. Si hay una ubicación guardada, la pantalla muestra su fecha y hora.
 3. Pulsa **Cómo llegar** para abrir una ruta a pie en Google Maps. Las coordenadas del coche se envían a Google Maps.
 
 La precisión es una estimación del teléfono, no una garantía: puede empeorar en garajes, entre edificios o con señal débil. Para mejorarla, espera al aire libre con la ubicación precisa activada.

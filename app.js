@@ -9,6 +9,7 @@ const directions = document.getElementById("directions");
 const exportPositionButton = document.getElementById("export-position");
 const importPositionButton = document.getElementById("import-position");
 const importFileInput = document.getElementById("import-file");
+const lastSaved = document.getElementById("last-saved");
 const status = document.getElementById("status");
 
 let watchId = null;
@@ -27,6 +28,10 @@ function validPosition(position) {
 function showParking(position) {
   directions.disabled = false;
   exportPositionButton.disabled = false;
+  lastSaved.textContent = `Última ubicación: ${new Intl.DateTimeFormat("es-ES", {
+    dateStyle: "short",
+    timeStyle: "short"
+  }).format(new Date(position.timestamp))}`;
 }
 
 function openDirections() {
