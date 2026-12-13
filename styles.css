@@ -14,6 +14,8 @@ h1 { margin: 0 0 32px; color: #305c4b; font-size: 30px; font-weight: 700; text-a
 .actions { display: grid; gap: 12px; }
 .last-saved { margin: -16px 0 8px; color: #638272; font-size: 13px; font-weight: 600; text-align: center; }
 .last-saved:empty { display: none; }
+.saved-address { margin: -8px 0 0; color: #305c4b; font-size: 14px; text-align: center; }
+.map-attribution { margin: -10px 0 4px; color: #98a39a; font-size: 10px; text-align: center; }
 .status { margin: 0; color: #7b5d32; font-size: 13px; line-height: 1.5; text-align: center; }
 .status:empty { display: none; }
 .button { display: flex; width: 100%; min-height: 55px; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }

@@ -10,6 +10,8 @@ const exportPositionButton = document.getElementById("export-position");
 const importPositionButton = document.getElementById("import-position");
 const importFileInput = document.getElementById("import-file");
 const lastSaved = document.getElementById("last-saved");
+const savedAddress = document.getElementById("saved-address");
+const mapAttribution = document.getElementById("map-attribution");
 const status = document.getElementById("status");
 
 let watchId = null;
@@ -17,6 +19,8 @@ let timer = null;
 let bestPosition = null;
 let searching = false;
 let savedPosition = null;
+let geocodeController = null;
+let geocodeSequence = 0;
 
 function validPosition(position) {
   return position && Number.isFinite(position.latitude) && Math.abs(position.latitude) <= 90 &&
@@ -32,6 +36,75 @@ function showParking(position) {
     dateStyle: "short",
     timeStyle: "short"
   }).format(new Date(position.timestamp))}`;
+  savedAddress.textContent = typeof position.address === "string" ? position.address : "";
+  savedAddress.hidden = !savedAddress.textContent;
+  mapAttribution.hidden = savedAddress.hidden;
+}
+
+function getAddress(result) {
+  const address = result.address || {};
+  const street = address.road || address.residential || address.pedestrian || address.footway;
+  const number = address.house_number;
+  const locality = address.city || address.town || address.village || address.municipality || address.hamlet;
+  const neighbourhood = address.suburb || address.neighbourhood || address.city_district;
+  const parts = [];
+
+  if (street) parts.push([street, number].filter(Boolean).join(" "));
+  else if (neighbourhood) parts.push(neighbourhood);
+  if (locality && !parts.includes(locality)) parts.push(locality);
+  if (parts.length === 0 && typeof result.display_name === "string") {
+    parts.push(...result.display_name.split(",").slice(0, 3).map((part) => part.trim()));
+  }
+  return parts.join(", ").slice(0, 200);
+}
+
+async function lookupAddress(position) {
+  if (position.address || typeof fetch !== "function" || typeof AbortController !== "function") return;
+  if (geocodeController) geocodeController.abort();
+
+  const sequence = ++geocodeSequence;
+  const controller = new AbortController();
+  geocodeController = controller;
+  const parameters = new URLSearchParams({
+    format: "jsonv2",
+    lat: String(position.latitude),
+    lon: String(position.longitude),
+    zoom: "18",
+    addressdetails: "1",
+    "accept-language": "es"
+  });
+
+  try {
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${parameters}`, {
+      headers: { "Accept-Language": "es" },
+      referrerPolicy: "origin",
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`OpenStreetMap respondió con ${response.status}`);
+    const result = await response.json();
+    const address = getAddress(result);
+    if (sequence !== geocodeSequence) return;
+    if (!address) {
+      status.textContent = "Dirección no disponible.";
+      return;
+    }
+
+    position.address = address;
+    savedPosition = position;
+    showParking(position);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(position));
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = "Dirección encontrada, pero no se pudo guardar.";
+    }
+  } catch (error) {
+    if (error.name !== "AbortError" && sequence === geocodeSequence) {
+      status.textContent = "No se pudo obtener la dirección.";
+    }
+  } finally {
+    if (sequence === geocodeSequence) geocodeController = null;
+  }
 }
 
 function openDirections() {
@@ -48,6 +121,7 @@ function restoreParking() {
     if (!validPosition(position)) throw new Error("Ubicación guardada no válida");
     savedPosition = position;
     showParking(position);
+    lookupAddress(position);
   } catch (error) {
     status.textContent = "No se ha podido leer la ubicación guardada en este navegador.";
   }
@@ -69,6 +143,7 @@ function savePosition(position) {
     showParking(position);
     bestPosition = null;
     status.textContent = "";
+    lookupAddress(position);
   } catch (error) {
     status.textContent = "No se ha podido guardar la ubicación. Comprueba que el navegador permite almacenar datos.";
   }
@@ -199,6 +274,7 @@ importFileInput.addEventListener("change", () => {
       savedPosition = data;
       showParking(data);
       status.textContent = "";
+      lookupAddress(data);
     } catch (error) {
       status.textContent = "No se pudo recuperar el archivo. Elige una copia JSON válida de esta aplicación.";
     }
