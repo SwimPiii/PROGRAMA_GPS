@@ -4,65 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7f5">
-  <meta name="description" content="Guarda dónde has aparcado y vuelve a tu coche.">
-  <title>¿Dónde está mi coche?</title>
+  <title>Mi coche</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <main class="app">
-    <header class="header">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14l1-5-2-5H6l-2 5 1 5Z"/><path d="M4 12h16M7 17v2m10-2v2M7.5 14.5h.01m9 0h.01"/></svg>
-      </div>
-      <span>MI COCHE</span>
-    </header>
-
-    <section class="intro">
-      <div class="eyebrow"><span></span> TU APARCAMIENTO, A MANO</div>
-      <h1>Tu coche,<br><em>siempre localizado.</em></h1>
-      <p>Guarda dónde has aparcado y vuelve sin dar vueltas.</p>
-    </section>
-
-    <section class="card" aria-labelledby="card-title">
-      <div class="card-heading">
-        <div class="pin-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-        </div>
-        <div>
-          <h2 id="card-title">Tu aparcamiento</h2>
-          <p>Un lugar menos del que preocuparte.</p>
-        </div>
-      </div>
-
-      <div id="parking" class="parking empty">
-        <span class="parking-label" id="parking-label">SIN UBICACIÓN GUARDADA</span>
-        <p id="parking-summary">Cuando aparques, guarda aquí tu ubicación.</p>
-        <p id="parking-details" class="details" hidden></p>
-      </div>
-
+    <h1>Mi coche</h1>
+    <section class="actions" aria-label="Acciones">
       <p id="status" class="status" role="status" aria-live="polite"></p>
       <button id="save" class="button primary" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="2"/></svg>
-        GUARDAR GPS
+        Guardar GPS
       </button>
-      <button id="save-anyway" class="button secondary" type="button" hidden>GUARDAR IGUALMENTE</button>
-      <button id="cancel" class="text-button" type="button" hidden>Cancelar búsqueda</button>
-      <a id="directions" class="button secondary" hidden target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8-8-2Z"/><path d="m11 13 4-4"/></svg>
-        CÓMO LLEGAR
-      </a>
-      <button id="export-position" class="button secondary file-button" type="button" hidden>GUARDAR COPIA EN ARCHIVOS</button>
-      <button id="import-position" class="button secondary file-button" type="button">RECUPERAR DESDE ARCHIVO</button>
+      <button id="directions" class="button secondary" type="button" disabled>Cómo llegar</button>
+      <button id="export-position" class="button secondary" type="button" disabled>Guardar copia en Archivos</button>
+      <button id="import-position" class="button secondary" type="button">Recuperar desde archivo</button>
       <input id="import-file" type="file" accept=".json,application/json" hidden>
-      <p class="hint">Activa la ubicación precisa y espera unos segundos para obtener una mejor señal.</p>
-      <p class="hint file-hint">Guarda una copia en Archivos para conservarla aunque borres los datos de Safari.</p>
     </section>
-
-    <footer>
-      <span class="lock" aria-hidden="true">⌁</span>
-      Tu ubicación se guarda solo en este navegador.
-    </footer>
   </main>
 </body>
 </html>

@@ -5,17 +5,11 @@ const TARGET_ACCURACY_METERS = 10;
 const SEARCH_TIME_MS = 25000;
 
 const saveButton = document.getElementById("save");
-const saveAnywayButton = document.getElementById("save-anyway");
-const cancelButton = document.getElementById("cancel");
 const directions = document.getElementById("directions");
 const exportPositionButton = document.getElementById("export-position");
 const importPositionButton = document.getElementById("import-position");
 const importFileInput = document.getElementById("import-file");
 const status = document.getElementById("status");
-const parking = document.getElementById("parking");
-const parkingLabel = document.getElementById("parking-label");
-const parkingSummary = document.getElementById("parking-summary");
-const parkingDetails = document.getElementById("parking-details");
 
 let watchId = null;
 let timer = null;
@@ -31,16 +25,14 @@ function validPosition(position) {
 }
 
 function showParking(position) {
-  parking.classList.remove("empty");
-  exportPositionButton.hidden = false;
-  parkingLabel.textContent = "UBICACIÓN GUARDADA";
-  parkingSummary.textContent = `Aparcado el ${new Intl.DateTimeFormat("es-ES", {
-    dateStyle: "long", timeStyle: "short"
-  }).format(new Date(position.timestamp))}`;
-  parkingDetails.textContent = `Precisión estimada: ±${Math.ceil(position.accuracy)} m · ${position.latitude.toFixed(6)}, ${position.longitude.toFixed(6)}`;
-  parkingDetails.hidden = false;
-  directions.href = `https://www.google.com/maps/dir/?api=1&destination=${position.latitude},${position.longitude}&travelmode=walking`;
-  directions.hidden = false;
+  directions.disabled = false;
+  exportPositionButton.disabled = false;
+}
+
+function openDirections() {
+  if (!savedPosition) return;
+  const url = `https://www.google.com/maps/dir/?api=1&destination=${savedPosition.latitude},${savedPosition.longitude}&travelmode=walking`;
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 function restoreParking() {
@@ -63,7 +55,6 @@ function stopSearch() {
   watchId = null;
   timer = null;
   saveButton.disabled = false;
-  cancelButton.hidden = true;
 }
 
 function savePosition(position) {
@@ -72,8 +63,7 @@ function savePosition(position) {
     savedPosition = position;
     showParking(position);
     bestPosition = null;
-    saveAnywayButton.hidden = true;
-    status.textContent = "Ubicación guardada en este dispositivo.";
+    status.textContent = "";
   } catch (error) {
     status.textContent = "No se ha podido guardar la ubicación. Comprueba que el navegador permite almacenar datos.";
   }
@@ -83,12 +73,13 @@ function finishSearch() {
   if (!searching) return;
   stopSearch();
   if (bestPosition) {
-    status.textContent = `La mejor precisión obtenida es ±${Math.ceil(bestPosition.accuracy)} m. Puede estar lejos del coche; vuelve a intentarlo al aire libre o guarda esta ubicación igualmente.`;
-    saveAnywayButton.hidden = false;
+    status.textContent = `Precisión insuficiente (±${Math.ceil(bestPosition.accuracy)} m).`;
   } else {
-    status.textContent = "No se ha podido obtener una ubicación. Comprueba el GPS e inténtalo de nuevo al aire libre.";
+    status.textContent = "No se pudo obtener la ubicación.";
   }
 }
+
+directions.addEventListener("click", openDirections);
 
 saveButton.addEventListener("click", () => {
   if (!window.isSecureContext) {
@@ -101,11 +92,9 @@ saveButton.addEventListener("click", () => {
   }
 
   bestPosition = null;
-  saveAnywayButton.hidden = true;
+  status.textContent = "";
   searching = true;
   saveButton.disabled = true;
-  cancelButton.hidden = false;
-  status.textContent = "Buscando una ubicación precisa… Mantén la aplicación abierta.";
   timer = setTimeout(finishSearch, SEARCH_TIME_MS);
   watchId = navigator.geolocation.watchPosition(
     (result) => {
@@ -121,31 +110,19 @@ saveButton.addEventListener("click", () => {
       if (bestPosition.accuracy <= TARGET_ACCURACY_METERS) {
         stopSearch();
         savePosition(bestPosition);
-      } else {
-        status.textContent = `Buscando más precisión… La mejor señal es ±${Math.ceil(bestPosition.accuracy)} m.`;
       }
     },
     (error) => {
       if (!searching) return;
       if (error.code === 1) {
         stopSearch();
-        status.textContent = "Permiso de ubicación denegado. Actívalo para esta página en los ajustes del navegador y vuelve a intentarlo.";
+        status.textContent = "Permite el acceso al GPS.";
       } else {
-        status.textContent = "Buscando señal GPS… Mantén la aplicación abierta y, si puedes, sal al exterior.";
+        status.textContent = "No se pudo obtener la ubicación.";
       }
     },
     { enableHighAccuracy: true, maximumAge: 0, timeout: SEARCH_TIME_MS }
   );
-});
-
-cancelButton.addEventListener("click", () => {
-  stopSearch();
-  bestPosition = null;
-  status.textContent = "Búsqueda cancelada. La ubicación anterior no ha cambiado.";
-});
-
-saveAnywayButton.addEventListener("click", () => {
-  if (bestPosition) savePosition(bestPosition);
 });
 
 exportPositionButton.addEventListener("click", async () => {
@@ -168,7 +145,8 @@ exportPositionButton.addEventListener("click", async () => {
     try {
       canShareFile = navigator.canShare({ files: [file] });
     } catch (error) {
-      canShareFile = false;
+      status.textContent = "No se pudo preparar el archivo.";
+      return;
     }
   }
 
@@ -179,9 +157,11 @@ exportPositionButton.addEventListener("click", async () => {
       return;
     } catch (error) {
       if (error.name === "AbortError") {
-        status.textContent = "No se creó el archivo. La ubicación sigue guardada en Safari.";
+        status.textContent = "";
         return;
       }
+      status.textContent = "No se pudo compartir el archivo.";
+      return;
     }
   }
 
@@ -193,7 +173,7 @@ exportPositionButton.addEventListener("click", async () => {
   downloadLink.click();
   downloadLink.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  status.textContent = "Archivo descargado. Ábrelo desde Descargas y guárdalo en Archivos.";
+  status.textContent = "";
 });
 
 importPositionButton.addEventListener("click", () => {
@@ -213,7 +193,7 @@ importFileInput.addEventListener("change", () => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       savedPosition = data;
       showParking(data);
-      status.textContent = "Ubicación recuperada y guardada en este navegador.";
+      status.textContent = "";
     } catch (error) {
       status.textContent = "No se pudo recuperar el archivo. Elige una copia JSON válida de esta aplicación.";
     }
